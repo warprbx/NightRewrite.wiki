@@ -353,4 +353,153 @@ local MobileBtn = Night.Background.Functions.CreateMobileButton({
 * **Keybinds**: If a module’s user sets a keybind, it’s stored in `Module.Data.Keybind`. By default, pressing that key toggles the module on/off.
 * **Config System**: Everything is automatically saved to JSON in `Night/Config/<filename>.json` under the relevant sub-tables (e.g., `Modules`, `Keybinds`, `Sliders`, etc.). The `Flag` property you provide to each module/setting is used as the key.
 
+# 10 Complex / Old Wiki
+
+```lua
+-- BEFORE EXECUTING THE LOADER
+getgenv().NightInit = {
+    GameSave = "root", -- saves as the root place id
+    CheckOtherConfig = true, -- check the root id and place id for config file
+    Dev = true -- if true will enable dev mode to only load local files
+}
+
+-- AFTER EXECUTING THE LOADER
+local Night = getgenv().Night -- Nights Global
+local Main = Night.Main -- Nights main
+
+
+Night.GameSave = game.PlaceId -- what the config will save as
+Night.GameSave = Night.GameRootId -- for games with multi places
+
+Main.Uninject() -- uninject
+Main.Load("file", localfile) -- load(loader should call this), file(string, not required), if file exists will loadstring it, localfile(boolean, not required)
+Main.ToggleVisibility(true) -- toggle ui visibility
+
+local Background = Night.Background -- Background
+
+local Assets = getgenv().Night.Assets
+
+-- making pages
+local Page = Assets.Pages.NewPage({
+    Name = "Name", -- name(required), string
+    Icon = "", -- icon(required), depends what your using, can use getcustomasset
+    Default = true -- default(optional), boolean, if true will be the page night loads on
+})
+
+local Dashboard = Night.Dashboard
+
+-- making tabs
+local TabName = Assets.Dashboard.NewTab({
+    Name = "Name", -- name(required), string
+    Icon = "", -- icon(required), depends what your using, can use getcustomasset
+    TabInfo = "Tab Info", -- tab info(optional), string
+    Dashboard = Night.Dashboard -- dashboard(required), table, should always be Night.Dashboard
+})
+
+-- making modules
+local Module = TabName.Functions.NewModule({
+    Name = "Name", -- name(required), string
+    Description = "Description", -- description(optional), string
+    Icon = "", -- icon(required), depends what your using, can use getcustomasset
+    Flag = "Flag", -- flag(required), string, what the module will save as in config file and module table
+    Callback = function(self, enabled) -- callback(required), function, self being the moduledata(table) and enabled(boolean) being what the callback is
+        print(self, enabled)
+    end
+})
+-- Settings
+-- Dividers
+Module.Functions.Settings.Divider({Text = "Text", Flage = "Divider"}) -- text(required), string, text displayed, flag(required), string, what it will be saved as in settings table
+
+-- TextBox
+Module.Functions.Settings.TextBox({
+    Name = "Name", -- Name(required), string 
+    PlaceHolderText = "Place Holder Text", -- Place Holder Text(string, not required), text displayed when no text is in the textbox
+    Flag = "Flag", -- Flag(required), string, what it will be saved as in settings table and in config file
+    Divide = "Textbox", -- Divide(string, not required), creates a divider above the textbox
+    Callback = function(self, text) -- Callback(function, required), self being the Textbox Data(table) and text(string) being the text in the textbox callback
+        print(text)
+    end
+})
+
+-- Mini Toggle
+Module.Functions.Settings.MiniToggle({
+    Name = "Name", -- Name(required), string
+    Default = false, -- Default(not required), boolean, if true will be enabled by default if no config
+    Flag = "Flag", -- Flag(required), string, what it will be saved as in settings table and in config file
+    Divide = "Mini Toggle", -- Divide(string, not required), creates a divider above the mini toggle
+    Callback = function(self, enabled) -- Callback(function, required), self being the MiniToggle Data(table) and enabled(boolean) being what the callback is
+        print("Self:",self,"Enabled:",enabled)
+    end
+})
+
+-- Slider
+Module.Functions.Settings.Slider({
+    Name = "Name", -- Name(required), string
+    Min = 0, -- Min(required), number, minimum value
+    Max = 100.5, -- Max(required), number, maximum value
+    Default = 50, -- Default(not required, recommended), number, default value
+    Decimals = 1, -- Decimals(not required), number, how many decimals will be displayed
+    Divide = "Slider", -- Divide(string, not required), creates a divider above the slider
+    Flag = "Flag", -- Flag(required), string, what it will be saved as in settings table and in config file
+    Callback = function(self, value) -- Callback(function, required), self being the Slider Data(table) and value(number) being the value in the slider callback
+        print("Self:",self,"Value:",value)
+    end
+})
+
+-- ToggleLists
+Module.Functions.Settings.ToggleList({
+    Default = "Option 1", -- Default(not required, recommended), string, what will be selected by default
+    Options = {"Option 1", "Option 2", "Option 3"}, -- Options(required), table, options to select from
+    SelectLimit = 1, -- SelectLimit(not required), number, how many options can be selected
+    Divide = "Normal ToggleList", -- Divide(string, not required), creates a divider above the ToggleList
+    Flag = "NormalToggleList", -- Flag(required), string, what it will be saved as in settings table and in config file
+    Tab = false, -- Tab(boolean, not required, default = true), if true will create a tab for the ToggleList
+    Callback = function(self, value) -- Callback(function, required), self being the ToggleList Data(table) and value(string) being the value in the ToggleList callback
+        print("Self:",self,"Value:",value)
+    end
+})
+
+-- Multi Select ToggleList
+Module.Functions.Settings.ToggleList({
+    Default = "Option 1", -- Default(not required, recommended), string, what will be selected by default
+    Options = {"Option 1", "Option 2", "Option 3"}, -- Options(required), table, options to select from
+    SelectLimit = 2, -- SelectLimit(not required), number, how many options can be selected
+    Divide = "Multi Select ToggleList", -- Divide(string, not required), creates a divider above the ToggleList
+    Flag = "MultiSelectToggleList", -- Flag(required), string, what it will be saved as in settings table and in config file
+    Tab = false, -- Tab(boolean, not required, default = true), if true will create a tab for the ToggleList
+    Callback = function(self, value) -- Callback(function, required), self being the ToggleList Data(table) and value(table) being the value in the ToggleList callback
+        print("Self:",self,"Value:",value, table.unpack(value))
+    end
+})
+
+-- Idk what to call ts bit icl
+
+local Tabs = Night.Dashboard.Tabs -- Tabs for dashboard, TabBackground and Tabs
+local RealTabs = Tabs.Tabs -- Real Tabs for dashboard
+local Tab = RealTabs.TabName
+local Functions = Tab.Functions
+local Modules = Tab.Modules
+
+Funtions.ToggleTab(visible, animation, reopen) -- visible(boolean, toggles visiblity), animation(boolean, close and open animation), reopen(boolean, if true Night.CurrentOpenTab wont be set to nil)
+Functions.Search(result) -- result(string), string, what to search for in the tab(in terms of the visibility this returns nil)
+Functions.NewModule(data) -- read above
+
+local Module = Modules.ModuleName
+local ModuleData = Module.Data
+local ModuleFunctions = Module.Functions
+local SettingFuncs = ModuleFunctions.Settings
+local ModuleSettings = Module.Settings
+
+print(ModuleData.Enabled) -- if Module is enabled(boolean)
+print(ModuleData.Keybind) -- keybind set(EnumItem, Enum.KeyCode)
+print(ModuleData.SettingKeybind) -- if user is setting a keybind(boolean)
+
+ModuleFunctions.Toggle(enabled, override) -- enabled(boolean, toggles the module), override(boolean, not required), will override the check for if module is enabled, example being if a module is enabled u can recall the callback as enabled if this is false u cant enable/disabe twice
+SettingFuncs.Divider(data) -- read above for settings
+
+local SettingFlag = ModuleSettings.SettingFlag -- example would be if i had a minitoggle with flag of mini would be ModuleSettings.Mini which is the setting data returned as self on setting callbackc
+local SettingFunctions = SettingFlag.Functions -- u can experiment with this yourself by printing all the functions
+```
+
+
 
