@@ -24,7 +24,7 @@
 * `Night/Games/<PlaceID>.lua` (game-specific modules).
 
 ## 1.2 Setting up `NightInit`(Optional)
-If you want **Night **to do special initialization (e.g., saving as root place instead of `game.PlaceId`, loading local dev scripts), you can define:
+If you want **Night** to do special initialization (e.g., saving as root place instead of `game.PlaceId`, loading local dev scripts), you can define:
 ```lua
 getgenv().NightInit = {
     GameSave = "root", -- or a custom place ID string
