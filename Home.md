@@ -117,3 +117,240 @@ Night includes a variety of “Settings” that can be appended to modules:
 5. ToggleList
 
 All these are created via `Module.Functions.Settings.<SettingType>(data)`.
+They automatically appear in the module’s “Settings” sub-UI when the user expands the module and clicks the “Settings” button.
+Below is a breakdown of each:
+### 5.1 Divider
+A **Divider** is just text you can use to group or label settings.
+
+```lua
+local MyDivider = MyModule.Functions.Settings.Divider({
+    Text = "My Divider Title",
+    Flag = "MyDividerFlag"
+})
+```
+
+### 5.2 MiniToggle
+A **MiniToggle** is a simple On/Off switch that does not appear on the main module’s big toggle. It’s a secondary toggle under the “Settings.”
+
+```lua
+local MyMiniToggle = MyModule.Functions.Settings.MiniToggle({
+    Name    = "Extra Feature",
+    Default = false,    -- If the config has no saved data, default is used
+    Flag    = "MyMiniToggleFlag",
+    Divide  = "Optional Divider Title", -- optionally also create a divider right above
+    Callback = function(self, isEnabled)
+        print("MiniToggle is now:", isEnabled)
+        -- Put your code logic here
+    end
+})
+```
+
+### 5.3 Slider
+A **Slider** allows you to choose a numeric value between `Min`and `Max`, with a certain number of decimals:
+
+```lua
+local MySlider = MyModule.Functions.Settings.Slider({
+    Name = "Speed Amount",
+    Min = 0,
+    Max = 150,
+    Default = 50,
+    Decimals = 1,
+    Flag = "SpeedSliderFlag",
+    Divide = "Movement Sliders",    -- optionally create a divider
+    Callback = function(self, value)
+        print("User picked speed:", value)
+    end
+})
+```
+### 5.4 TextBox
+A **TextBox** is for free text input (string). For example:
+
+```lua
+local MyTextBox = MyModule.Functions.Settings.TextBox({
+    Name = "Chat Spam Text",
+    PlaceHolderText = "Enter text to spam",
+    Default = "Hello, world!",
+    Flag = "SpamTextFlag",
+    Divide = "Spam Settings",  -- optional divider
+    Callback = function(self, text)
+        print("The user typed:", text)
+    end
+})
+```
+### 5.5 ToggleList
+A **ToggleList** is like a drop-down of multiple items. It can be single-select or multi-select.
+
+If `SelectLimit = 1`, only one item is allowed.
+If `SelectLimit > 1`, user can select multiple.
+
+```lua
+-- Single select example
+local SingleList = MyModule.Functions.Settings.ToggleList({
+    Name = "Select a theme",
+    Default = "Dark",
+    Options = {"Dark","Light","Aqua","Night"},
+    SelectLimit = 1,
+    Flag = "ThemeSelectorFlag",
+    Divide = "Theme", -- optional divider
+    Callback = function(self, selectedValue)
+        print("User selected:", selectedValue)
+    end
+})
+
+-- Multi select example
+local MultiList = MyModule.Functions.Settings.ToggleList({
+    Name = "Pick your favorite fruits",
+    Default = {"Apple","Banana"},  -- table means it starts with Apple & Banana selected
+    Options = {"Apple","Banana","Orange","Mango"},
+    SelectLimit = 3,
+    Flag = "FruitListFlag",
+    Callback = function(self, selectedValuesTable)
+        print("User selected multiple:", selectedValuesTable)
+    end
+})
+```
+Optionally, if you set `Tab = true`, the toggle list itself will open an entirely separate sub-tab. If `Tab = false`, it simply shows these items inline in the Settings UI.
+
+# 6. Toggling the Entire UI
+By default, the UI can be toggled on/off using a key (set in `Night.Config.UI.ToggleKeyCode`, default is `LeftAlt`).
+You can also do it by script:
+
+```lua
+Night.Assets.Main.ToggleVisibility(true)  -- Show the UI
+Night.Assets.Main.ToggleVisibility(false) -- Hide the UI
+```
+
+# 7. Uninjecting or Reloading
+To completely remove **Night** from the game or your environment:
+
+```lua
+Night.Main.Uninject()
+```
+That call:
+* Destroys all GUIs
+* Disconnects all connections in `Night.Connections`
+* Clears `getgenv().Night` entirely
+
+# 8. Putting It All Together (Demo)
+Below is a minimal “demo” script illustrating each step.
+Assume you’re placing this inside `Night/Games/12345678.lua` or `Night/Games/Universal.lua`.
+
+```lua
+-- 1) Access the main references:
+local Night      = getgenv().Night
+local Assets     = Night.Assets
+local Dashboard  = Night.Dashboard   -- The built-in Dashboard page
+
+-- 2) Create your own Page (OPTIONAL). 
+--    If you only need the Dashboard, you can skip this.
+local ExamplePage = Assets.Pages.NewPage({
+    Name = "Example Page",
+    Icon = "rbxassetid://117431283631",
+    Default = false
+})
+
+-- 3) Create a Tab in the Dashboard
+local ExampleTab = Dashboard.NewTab({
+    Name    = "Demo Tab",
+    Icon    = "rbxassetid://11419703997",
+    TabInfo = "Click me to open the demo tab window",
+    Dashboard = Dashboard
+})
+
+-- 4) Create a Module in that Tab
+local ExampleModule = ExampleTab.Functions.NewModule({
+    Name = "HelloWorld",
+    Description = "An example module that prints to console.",
+    Icon = "rbxassetid://91498840989140",
+    Flag = "HelloWorldFlag",
+    Callback = function(self, isEnabled)
+        if isEnabled then
+            print("[HelloWorld Module] Enabled")
+        else
+            print("[HelloWorld Module] Disabled")
+        end
+    end
+})
+
+-- 5) Add a few Settings to it:
+
+-- 5.1 Divider
+ExampleModule.Functions.Settings.Divider({
+    Text = "Just a section break",
+    Flag = "HelloDivider"
+})
+
+-- 5.2 MiniToggle
+ExampleModule.Functions.Settings.MiniToggle({
+    Name = "Extra Toggle",
+    Default = false,
+    Flag = "ExtraToggleFlag",
+    Callback = function(self, enabled)
+        print("Extra Toggle is now:", enabled)
+    end
+})
+
+-- 5.3 Slider
+ExampleModule.Functions.Settings.Slider({
+    Name = "Volume",
+    Min = 0,
+    Max = 100,
+    Default = 25,
+    Decimals = 0,
+    Flag = "VolumeSliderFlag",
+    Callback = function(self, value)
+        print("Volume is now:", value)
+    end
+})
+
+-- 5.4 TextBox
+ExampleModule.Functions.Settings.TextBox({
+    Name = "Some Text",
+    PlaceHolderText = "Write here...",
+    Default = "Night UI Rocks!",
+    Flag = "SomeTextFlag",
+    Callback = function(self, text)
+        print("User typed:", text)
+    end
+})
+
+-- 5.5 ToggleList
+ExampleModule.Functions.Settings.ToggleList({
+    Name = "Select a fruit",
+    Default = "Apple",
+    Options = {"Apple","Banana","Cherry"},
+    SelectLimit = 1,
+    Flag = "FruitListFlag",
+    Callback = function(self, selection)
+        print("FruitList user selected:", selection)
+    end
+})
+
+-- Done!
+-- This will appear as a new Tab on the Dashboard. The user can open/close the tab, 
+-- enable/disable the module, and configure these settings. Configs automatically save.
+
+-- 6) Optionally show/hide UI on demand:
+Night.Assets.Main.ToggleVisibility(true)  -- Show UI
+-- or
+Night.Assets.Main.ToggleVisibility(false) -- Hide UI
+
+```
+
+# 9. Additional Notes & References
+* **Mobile Support**: Night automatically checks if `UIS.TouchEnabled` is true, then resizes or adds additional mobile UI bits. For example, you can create your own mobile buttons:
+
+```lua
+-- Example of a "Mobile only" button:
+local MobileBtn = Night.Background.Functions.CreateMobileButton({
+    Name  = "SuperJump",
+    Flag  = "MobileSuperJump",
+    Callback = function(buttonData)
+        print("User tapped the SuperJump mobile button!")
+    end
+})
+```
+* **Keybinds**: If a module’s user sets a keybind, it’s stored in `Module.Data.Keybind`. By default, pressing that key toggles the module on/off.
+* **Config System**: Everything is automatically saved to JSON in `Night/Config/<filename>.json` under the relevant sub-tables (e.g., `Modules`, `Keybinds`, `Sliders`, etc.). The `Flag` property you provide to each module/setting is used as the key.
+
+
